@@ -21,7 +21,7 @@ ADD https://repo1.maven.org/maven2/com/mysql/mysql-connector-j/8.4.0/mysql-conne
 FROM quay.io/wildfly/wildfly:26.1.3.Final-jdk11
 ARG APP_UID=1000
 COPY --from=build --chown=jboss:root --chmod=644 /src/mysql-connector-j.jar /tmp/mysql-connector-j.jar
-COPY Dubase/docker/datasource.cli /tmp/datasource.cli
+COPY --chmod=644 Dubase/docker/datasource.cli /tmp/datasource.cli
 RUN /opt/jboss/wildfly/bin/jboss-cli.sh --file=/tmp/datasource.cli \
  && rm -rf /opt/jboss/wildfly/standalone/configuration/standalone_xml_history
 # User that runs the server: it only owns the folders WildFly writes to
