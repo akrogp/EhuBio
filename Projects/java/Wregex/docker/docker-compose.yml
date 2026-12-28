@@ -3,6 +3,8 @@ services:
     build:
       context: ../..
       dockerfile: Wregex/docker/Dockerfile
+      args:
+        APP_UID: ${APP_UID:-1000}
     image: wregex:latest
     ports:
       - "${WREGEX_PORT:-8080}:8080"
@@ -16,7 +18,7 @@ services:
     volumes:
       # Paths in databases.xml are absolute (/media/data/Sequences/...)
       - ${WREGEX_DATA:-/media/data/Sequences}:/media/data/Sequences:ro
-      # The application writes the chart cache here (user uid 1000)
+      # The application writes the chart cache here (user uid APP_UID)
       - ${WREGEX_DATA:-/media/data/Sequences}/Wregex:/media/data/Sequences/Wregex
     healthcheck:
       test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost:8080/wregex/home.xhtml"]
