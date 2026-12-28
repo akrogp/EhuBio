@@ -1,0 +1,14 @@
+# WildFly configuration: MySQL driver and the datasource expected by persistence.xml.
+# The ${env.*} expressions are resolved when the server starts, not at build time.
+embed-server
+module add --name=com.mysql --resources=/tmp/mysql-connector-j.jar --dependencies=javax.api,javax.transaction.api
+/subsystem=datasources/jdbc-driver=mysql:add(driver-name=mysql, driver-module-name=com.mysql, driver-class-name=com.mysql.cj.jdbc.Driver)
+data-source add --name=Dubase --jndi-name=java:jboss/datasources/Dubase --driver-name=mysql \
+    --connection-url="jdbc:mysql://${env.DB_HOST:db}:3306/${env.DB_NAME:Dubase}?useSSL=false&allowPublicKeyRetrieval=true&characterEncoding=UTF-8" \
+    --user-name="${env.DB_USER:dubase}" --password="${env.DB_PASSWORD}" \
+    --valid-connection-checker-class-name=org.jboss.jca.adapters.jdbc.extensions.mysql.MySQLValidConnectionChecker \
+    --exception-sorter-class-name=org.jboss.jca.adapters.jdbc.extensions.mysql.MySQLExceptionSorter \
+    --validate-on-match=true --background-validation=false
+# Behind a reverse proxy that terminates HTTPS: honour the X-Forwarded-* headers
+/subsystem=undertow/server=default-server/http-listener=default:write-attribute(name=proxy-address-forwarding,value=true)
+stop-embedded-server

@@ -1,0 +1,10 @@
+# Paths relative to the build context (Projects/java)
+*
+!EhuBio/pom.xml
+!EhuBio/src
+!EhuBio/resources
+!EhuBio/libs/gnujpdf.jar
+!Dubase/java/pom.xml
+!Dubase/java/src
+!Dubase/java/WebContent
+!Dubase/docker/datasource.cli

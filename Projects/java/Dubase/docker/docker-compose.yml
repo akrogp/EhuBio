@@ -1,0 +1,61 @@
+name: dubase
+
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: Dubase
+      MYSQL_USER: dubase
+      MYSQL_PASSWORD: ${DB_PASSWORD:?set it in .env}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?set it in .env}
+      TZ: ${TZ:-Europe/Madrid}
+    volumes:
+      - db-data:/var/lib/mysql
+      # Only loaded the first time, when the db-data volume is empty
+      - type: bind
+        source: ${DUBASE_DUMP:-../db/dubase.sql.gz}
+        target: /docker-entrypoint-initdb.d/dubase.sql.gz
+        read_only: true
+        bind:
+          create_host_path: false
+    healthcheck:
+      # TCP: the temporary server used while loading the dump does not listen on it
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u dubase -p\"$$MYSQL_PASSWORD\" --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10m
+    restart: unless-stopped
+
+  dubase:
+    build:
+      context: ../..
+      dockerfile: Dubase/docker/Dockerfile
+    image: dubase:latest
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      # Local only: external access goes through the reverse proxy of the host
+      - "127.0.0.1:${DUBASE_PORT:-8080}:8080"
+    environment:
+      DB_PASSWORD: ${DB_PASSWORD:?set it in .env}
+      TZ: ${TZ:-Europe/Madrid}
+      JAVA_OPTS: >-
+        -Xms${DUBASE_XMS:-512m} -Xmx${DUBASE_HEAP:-4g}
+        -Djava.net.preferIPv4Stack=true
+        -Djava.awt.headless=true
+        -Djboss.modules.system.pkgs=org.jboss.byteman
+    volumes:
+      # Path set in web.xml (es.ehubio.dubase.inputDir)
+      - ${DUBASE_DATA:-/media/data/Sequences/Dubase}:/media/data/Sequences/Dubase:ro
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost:8080/dubase/index.xhtml"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 90s
+    restart: unless-stopped
+
+volumes:
+  db-data:

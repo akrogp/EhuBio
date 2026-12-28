@@ -1,5 +1,6 @@
 package es.ehubio.dubase.bl.beans;
 
+import javax.json.bind.annotation.JsonbProperty;
 import javax.xml.bind.annotation.XmlElement;
 import javax.xml.bind.annotation.XmlRootElement;
 
@@ -25,6 +26,7 @@ public class Scatter {
 	}
 	
 	@XmlElement(name="log2(fold_change)")
+	@JsonbProperty("log2(fold_change)")
 	public double getFoldChange() {
 		return foldChange;
 	}
@@ -33,6 +35,7 @@ public class Scatter {
 	}
 	
 	@XmlElement(name="p_value")
+	@JsonbProperty("p_value")
 	public double getpValue() {
 		return pValue;
 	}
