@@ -87,7 +87,9 @@ public class SearchView implements Serializable {
 	}
 	
 	public void search() {
-		resetResult();		
+		resetResult();
+		if( checkConfigError() != null )
+			return;
 		try {
 			updateAssayScores();
 			List<ResultGroupEx> resultGroups = motifView.isMultiMotif() ?  allSearch() : singleSearch();

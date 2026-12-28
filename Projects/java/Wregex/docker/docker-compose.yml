@@ -1,0 +1,27 @@
+services:
+  wregex:
+    build:
+      context: ../..
+      dockerfile: Wregex/docker/Dockerfile
+    image: wregex:latest
+    ports:
+      - "${WREGEX_PORT:-8080}:8080"
+    environment:
+      JAVA_OPTS: >-
+        -Xms${WREGEX_XMS:-512m} -Xmx${WREGEX_HEAP:-4g}
+        -Djava.net.preferIPv4Stack=true
+        -Djava.awt.headless=true
+        -Xlog:gc
+        -Djboss.modules.system.pkgs=org.jboss.byteman
+    volumes:
+      # Paths in databases.xml are absolute (/media/data/Sequences/...)
+      - ${WREGEX_DATA:-/media/data/Sequences}:/media/data/Sequences:ro
+      # The application writes the chart cache here (user uid 1000)
+      - ${WREGEX_DATA:-/media/data/Sequences}/Wregex:/media/data/Sequences/Wregex
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost:8080/wregex/home.xhtml"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    restart: unless-stopped

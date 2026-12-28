@@ -1,0 +1,9 @@
+# Paths relative to the build context (Projects/java)
+*
+!EhuBio/pom.xml
+!EhuBio/src
+!EhuBio/resources
+!EhuBio/libs/gnujpdf.jar
+!Wregex/pom.xml
+!Wregex/src
+!Wregex/WebContent
