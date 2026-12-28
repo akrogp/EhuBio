@@ -6,6 +6,16 @@
 
 The application is served at <http://localhost:8080/dubase/>.
 
+## User
+
+The application runs inside the container as `APP_UID` (1000 by default). It is
+applied when the image is built, so after changing it in `.env` rebuild:
+
+    docker compose up -d --build
+
+Also fix the owner or permissions of any existing volumes or folders that the
+application uses.
+
 ## Reverse proxy
 
 The port is only published on `127.0.0.1`. HTTPS is handled by a reverse proxy
@@ -44,6 +54,6 @@ The passwords in `.env` are only applied when the volume is created.
 ## Notes
 
 - Experiment files are read from `DUBASE_DATA` (read only). It must be readable
-  by uid 1000.
+  by `APP_UID`.
 - Submissions are emailed through `smtp.ehu.es:25`, which must be reachable from
   the container.

@@ -19,8 +19,15 @@ ADD https://repo1.maven.org/maven2/com/mysql/mysql-connector-j/8.4.0/mysql-conne
 
 # WildFly 26 is the last branch with javax.* (27 onwards is jakarta.*)
 FROM quay.io/wildfly/wildfly:26.1.3.Final-jdk11
+ARG APP_UID=1000
 COPY --from=build --chown=jboss:root --chmod=644 /src/mysql-connector-j.jar /tmp/mysql-connector-j.jar
 COPY Dubase/docker/datasource.cli /tmp/datasource.cli
 RUN /opt/jboss/wildfly/bin/jboss-cli.sh --file=/tmp/datasource.cli \
  && rm -rf /opt/jboss/wildfly/standalone/configuration/standalone_xml_history
-COPY --from=build /src/Dubase/java/target/dubase.war /opt/jboss/wildfly/standalone/deployments/dubase.war
+# User that runs the server: it only owns the folders WildFly writes to
+USER root
+RUN useradd --uid ${APP_UID} --non-unique --no-create-home --no-log-init app \
+ && cd /opt/jboss/wildfly/standalone \
+ && chown -R ${APP_UID}:${APP_UID} configuration data deployments log tmp
+COPY --from=build --chown=${APP_UID}:${APP_UID} /src/Dubase/java/target/dubase.war /opt/jboss/wildfly/standalone/deployments/dubase.war
+USER ${APP_UID}:${APP_UID}
