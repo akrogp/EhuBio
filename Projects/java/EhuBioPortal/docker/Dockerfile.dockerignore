@@ -1,0 +1,5 @@
+# Paths relative to the build context (project root)
+*
+!pom.xml
+!src
+!WebContent
